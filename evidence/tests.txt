@@ -1,0 +1,3 @@
+141 checks passed
+CSV rows verified: 1120, groups cross-checked: 80, matrix cells: 32
+254 independent checks passed

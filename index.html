@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>云栖民宿集团 · 客服工单看板（2026 年 11 月）</title>
+<style>
+  :root{
+    --ink:#1f2d2a; --muted:#6b7f7a; --line:#d8e4e0; --bg:#f4f8f6; --card:#fdfefe;
+    --brand:#2a6b5e; --brand-d:#1c4d43; --brand-l:#e1efe9;
+    --ok:#2e6b45; --ok-l:#e7f2e9; --warn:#a85a12; --warn-l:#fdf0df; --bad:#a8332a; --bad-l:#fbebe9;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 "Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+  button{font:inherit;cursor:pointer}
+  .wrap{max-width:1280px;margin:0 auto;padding:0 20px 56px}
+  header.top{background:linear-gradient(135deg,#1c4d43,#2a6b5e 60%,#3f8a77);color:#fff;padding:24px 0 20px}
+  header.top h1{margin:0 0 4px;font-size:24px;letter-spacing:.5px}
+  header.top p{margin:0;opacity:.9;font-size:13.5px}
+  .filters{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;margin:16px 0;box-shadow:0 1px 2px rgba(20,60,50,.05)}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+  .seg button{border:0;background:transparent;padding:6px 11px;color:var(--muted);border-right:1px solid var(--line)}
+  .seg button:last-child{border-right:0}
+  .seg button[aria-pressed="true"]{background:var(--brand);color:#fff;font-weight:600}
+  .filters label{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
+  .filters select{padding:6px 8px;border:1px solid #c2d6cf;border-radius:9px;background:#fff;font:inherit;color:var(--ink)}
+  .btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 11px;color:var(--ink)}
+  .btn:hover{background:#eef5f2}
+  .btn:focus-visible,.seg button:focus-visible,.filters select:focus-visible,.cell:focus-visible,.kpi:focus-visible,th.sortable:focus-visible{outline:3px solid #6fb39f;outline-offset:2px}
+  .spacer{flex:1 1 auto}
+  .kpis{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:13px 14px;box-shadow:0 1px 2px rgba(20,60,50,.04)}
+  .kpi .lab{font-size:12.5px;color:var(--muted)}
+  .kpi .val{font-size:20px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums;letter-spacing:-.2px}
+  .kpi .sub{font-size:12px;color:var(--muted);margin-top:3px}
+  .up{color:var(--ok);font-weight:600}.down{color:var(--bad);font-weight:600}.flat{color:var(--muted)}
+  .chip{display:inline-block;border-radius:999px;padding:1px 8px;font-size:11.5px;font-weight:600;border:1px solid transparent;white-space:nowrap}
+  .chip.ok{background:var(--ok-l);color:var(--ok);border-color:#c4decb}
+  .chip.warn{background:var(--warn-l);color:var(--warn);border-color:#f1d5b3}
+  .chip.bad{background:var(--bad-l);color:var(--bad);border-color:#efc4bf}
+  h2.sec{font-size:16px;margin:24px 0 10px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  h2.sec small{font-weight:400;color:var(--muted);font-size:12.5px}
+  .grid2{display:grid;grid-template-columns:1.2fr 1fr;gap:14px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;box-shadow:0 1px 2px rgba(20,60,50,.04)}
+  .panel h3{margin:0 0 8px;font-size:14px;font-weight:700;color:#25443c}
+  .bars{display:grid;gap:8px}
+  .brow{display:grid;grid-template-columns:64px 1fr 110px;align-items:center;gap:8px;font-size:13px}
+  .brow .track{height:9px;background:#e4eeea;border-radius:99px;overflow:hidden}
+  .brow .fill{height:100%;background:var(--brand);border-radius:99px}
+  .brow .num{text-align:right;font-variant-numeric:tabular-nums;color:#25443c}
+  .heat{display:grid;grid-template-columns:86px repeat(4,minmax(0,1fr));gap:5px}
+  .heat .hd{font-size:12px;color:var(--muted);text-align:center;padding:2px 0}
+  .heat .rh{font-size:12.5px;color:#25443c;display:flex;align-items:center}
+  .cell{border:0;border-radius:9px;padding:9px 4px;font-size:12.5px;font-variant-numeric:tabular-nums;text-align:center;font-weight:600;transition:transform .08s}
+  .cell:hover{transform:translateY(-1px);box-shadow:0 2px 6px rgba(20,60,50,.18)}
+  table.st{width:100%;border-collapse:collapse;font-size:13px}
+  table.st th{text-align:right;color:var(--muted);font-weight:600;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+  table.st th:first-child,table.st td:first-child{text-align:left}
+  th.sortable{cursor:pointer;user-select:none}
+  th.sortable:hover{color:var(--brand)}
+  th .arrow{font-size:10px}
+  table.st td{padding:8px 6px;text-align:right;border-bottom:1px solid #eaf1ee;font-variant-numeric:tabular-nums;white-space:nowrap}
+  table.st tr:last-child td{border-bottom:0}
+  .pager{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+  .alerts{display:grid;gap:8px}
+  .alert{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:11px;padding:9px 12px;background:#fff}
+  .alert .tx{font-size:13px}
+  .alert .tx b{font-weight:700}
+  .note{color:var(--muted);font-size:12px;margin-top:8px}
+  .legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:6px;flex-wrap:wrap}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+  .backdrop{position:fixed;inset:0;background:rgba(15,35,30,.42);display:none;z-index:40}
+  .backdrop.show{display:block}
+  .drawer{position:fixed;top:0;right:0;height:100%;width:min(430px,100%);background:#fdfefe;z-index:50;transform:translateX(102%);transition:transform .2s ease;visibility:hidden;box-shadow:-8px 0 26px rgba(0,0,0,.18);display:flex;flex-direction:column}
+  .drawer.open{transform:translateX(0);visibility:visible}
+  .drawer .dh{padding:15px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+  .drawer .dh h3{margin:0 0 3px;font-size:17px}
+  .drawer .dh p{margin:0;color:var(--muted);font-size:12.5px}
+  .drawer .db{padding:14px 18px;overflow:auto}
+  .wrow{display:grid;grid-template-columns:36px 1fr 90px;gap:8px;align-items:center;font-size:13px;padding:5px 0}
+  .wrow .track{height:10px;background:#e4eeea;border-radius:99px;overflow:hidden}
+  .wrow .fill{height:100%;background:var(--brand);border-radius:99px}
+  .wrow.hi .fill{background:#6fb39f}
+  .wrow .num{text-align:right;font-variant-numeric:tabular-nums}
+  .drawer .total{font-size:24px;font-weight:700;margin:2px 0 10px;color:var(--brand-d);font-variant-numeric:tabular-nums}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(16px);background:#1f2d2a;color:#fff;padding:9px 15px;border-radius:10px;font-size:13.5px;opacity:0;pointer-events:none;transition:.2s;z-index:60}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  @media (max-width:1080px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  @media (max-width:860px){.grid2{grid-template-columns:1fr}}
+  @media (max-width:560px){
+    .wrap{padding:0 13px 44px}
+    .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .top h1{font-size:20px}
+    .heat{grid-template-columns:64px repeat(4,minmax(0,1fr))}
+    .cell{font-size:11px;padding:7px 2px}
+    .brow{grid-template-columns:56px 1fr 92px}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap" style="padding-bottom:0">
+    <h1>云栖民宿集团 · 客服工单看板</h1>
+    <p>2026 年 11 月（W1–W4）· 4 家门店 · 4 个渠道 · 4 类工单 · 8 名坐席 · 示例数据为虚构</p>
+  </div>
+</header>
+<div class="wrap">
+  <div class="filters" role="group" aria-label="筛选条件">
+    <div class="seg" id="periodSeg" role="group" aria-label="期间">
+      <button type="button" data-period="all" aria-pressed="true">全部</button>
+      <button type="button" data-period="0" aria-pressed="false">W1</button>
+      <button type="button" data-period="1" aria-pressed="false">W2</button>
+      <button type="button" data-period="2" aria-pressed="false">W3</button>
+      <button type="button" data-period="3" aria-pressed="false">W4</button>
+    </div>
+    <label>门店 <select id="storeSel"><option value="all">全部门店</option></select></label>
+    <label>渠道 <select id="channelSel"><option value="all">全渠道</option></select></label>
+    <label>类型 <select id="typeSel"><option value="all">全部类型</option></select></label>
+    <label>坐席 <select id="agentSel"><option value="all">全部坐席</option></select></label>
+    <span class="spacer"></span>
+    <button class="btn" id="resetBtn" type="button">重置筛选</button>
+    <button class="btn" id="exportBtn" type="button">导出当前视图 CSV</button>
+  </div>
+
+  <section class="kpis" id="kpis" aria-label="核心指标"></section>
+
+  <h2 class="sec">趋势与结构 <small id="scopeNote"></small></h2>
+  <div class="grid2">
+    <div class="panel">
+      <h3>周工单量 vs 目标</h3>
+      <div id="weekChart"></div>
+    </div>
+    <div class="panel">
+      <h3>渠道工单量构成</h3>
+      <div class="bars" id="channelBars"></div>
+    </div>
+  </div>
+
+  <div class="grid2" style="margin-top:14px">
+    <div class="panel">
+      <h3>渠道 × 类型 工单量（分组条形）</h3>
+      <div id="groupBars"></div>
+      <div class="legend" id="groupLegend"></div>
+    </div>
+    <div class="panel">
+      <h3>坐席负载（人均解决量 140 单）</h3>
+      <div class="bars" id="agentBars"></div>
+    </div>
+  </div>
+
+  <h2 class="sec">门店 × 渠道 工单量 <small>点击格子按周下钻（仅受期间与类型筛选影响）</small></h2>
+  <div class="panel"><div class="heat" id="heat"></div></div>
+
+  <h2 class="sec">工单明细 <small id="detailNote"></small></h2>
+  <div class="panel" style="overflow-x:auto">
+    <table class="st" id="detailTable"></table>
+    <div class="pager">
+      <button class="btn" id="prevPage" type="button">上一页</button>
+      <span id="pageInfo">—</span>
+      <button class="btn" id="nextPage" type="button">下一页</button>
+      <span class="spacer"></span>
+      <span id="sortNote"></span>
+    </div>
+  </div>
+
+  <h2 class="sec">异常提示 <small>全月扫描，不受筛选影响</small></h2>
+  <div class="alerts" id="alerts"></div>
+
+  <p class="note">口径：响应 P50 / P90 = 响应分钟升序后取下取整秩 sorted[floor(q×(n−1))]；首次解决率 = 首次解决条数 ÷ 工单量；升级率 = 升级条数 ÷ 工单量；平均满意度 = 满意度总分 ÷ 工单量；达成率 = 工单量 ÷ 周处理量目标（目标按门店×周设定，按渠道、类型或坐席筛选时不展示）；环比：单周对比前一周，全部对比「后两周 vs 前两周」，W1 无对照。异常规则：单店单日响应 P50 &gt; 40 分钟；单店单日平均满意度 &lt; 3.6；门店周达成率 &lt; 85%。</p>
+</div>
+
+<div class="backdrop" id="backdrop"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true">
+  <div class="dh">
+    <div><h3 id="drawerTitle">—</h3><p id="drawerSub">—</p></div>
+    <button class="btn" id="drawerClose" type="button" aria-label="关闭下钻面板">关闭</button>
+  </div>
+  <div class="db" id="drawerBody"></div>
+</aside>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="data/data.js"></script>
+<script src="core.js"></script>
+<script>
+(function(){
+  'use strict';
+  var C = window.TicketCore;
+  var D = C.DATA;
+  var PAGE_SIZE = 20;
+  var state = { period: 'all', store: 'all', channel: 'all', type: 'all', agent: 'all' };
+  var sortState = { col: 1, dir: 1 }; // 1=日期升序
+  var page = 0;
+  var drawer = null;
+
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  var toastTimer = null;
+  function toast(msg){ var t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(function(){ t.classList.remove('show'); }, 3000); }
+  function f(){ return { period: state.period, store: state.store, channel: state.channel, type: state.type, agent: state.agent }; }
+  function pct(x, d){ return x === null || x === undefined ? '—' : (x*100).toFixed(d === undefined ? 1 : d) + '%'; }
+  function fullScope(){ return state.channel === 'all' && state.type === 'all' && state.agent === 'all'; }
+
+  function initSelects(){
+    var s = $('storeSel');
+    D.stores.forEach(function(n, i){ var o=document.createElement('option'); o.value=String(i); o.textContent=n; s.appendChild(o); });
+    var c = $('channelSel');
+    D.channels.forEach(function(n, i){ var o=document.createElement('option'); o.value=String(i); o.textContent=n; c.appendChild(o); });
+    var t = $('typeSel');
+    D.types.forEach(function(n, i){ var o=document.createElement('option'); o.value=String(i); o.textContent=n; t.appendChild(o); });
+    var a = $('agentSel');
+    D.agents.forEach(function(n, i){ var o=document.createElement('option'); o.value=String(i); o.textContent=n; a.appendChild(o); });
+  }
+
+  function deltaHtml(v){
+    if(v === null || v === undefined) return '<span class="flat">—</span>';
+    var cls = v > 0.0005 ? 'up' : (v < -0.0005 ? 'down' : 'flat');
+    var arrow = v > 0.0005 ? '▲ ' : (v < -0.0005 ? '▼ ' : '');
+    return '<span class="' + cls + '">' + arrow + Math.abs(v*100).toFixed(1) + '%</span>';
+  }
+
+  function renderKpis(){
+    var k = C.kpi(f());
+    var cards = [
+      { lab: '工单总量', val: k.count.toLocaleString('en-US'), sub: '环比 ' + deltaHtml(k.delta) },
+      { lab: '响应 P50', val: k.p50 === null ? '—' : k.p50 + ' 分钟', sub: '环比 ' + deltaHtml(k.deltaP50) },
+      { lab: '响应 P90', val: k.p90 === null ? '—' : k.p90 + ' 分钟', sub: '90% 工单不超过' },
+      { lab: '首次解决率', val: pct(k.fcrRate), sub: '环比 ' + deltaHtml(k.deltaFcr) },
+      { lab: '升级率', val: pct(k.escRate), sub: '升级 ÷ 工单量' },
+      { lab: '平均满意度', val: C.formatCsat(k.csatAvg), sub: '满分 5 分' },
+      { lab: '目标达成率', val: k.achievement === null ? '—' : pct(k.achievement), sub: k.target === null ? '渠道/类型/坐席筛选下无目标口径' : ('目标 ' + k.target.toLocaleString('en-US') + ' 单') }
+    ];
+    $('kpis').innerHTML = cards.map(function(c){
+      return '<div class="kpi" tabindex="0"><div class="lab">' + c.lab + '</div><div class="val">' + c.val + '</div><div class="sub">' + c.sub + '</div></div>';
+    }).join('');
+    var scope = [];
+    scope.push(state.period === 'all' ? '全部 4 周' : ('第 ' + (state.period + 1) + ' 周'));
+    scope.push(state.store === 'all' ? '全部门店' : D.stores[state.store]);
+    scope.push(state.channel === 'all' ? '全渠道' : D.channels[state.channel]);
+    scope.push(state.type === 'all' ? '全部类型' : D.types[state.type]);
+    scope.push(state.agent === 'all' ? '全部坐席' : D.agents[state.agent]);
+    $('scopeNote').textContent = scope.join(' · ');
+  }
+
+  function renderWeekChart(){
+    var ws = C.weeklySeries(f());
+    var W = 520, H = 210, padL = 40, padR = 14, padT = 18, padB = 28;
+    var maxV = 0;
+    ws.forEach(function(x){ maxV = Math.max(maxV, x.count, x.target || 0); });
+    maxV = Math.ceil(maxV / 50) * 50;
+    if(maxV <= 0) maxV = 50;
+    var innerW = W - padL - padR, innerH = H - padT - padB;
+    var band = innerW / ws.length, bw = Math.min(46, band * 0.5);
+    var y = function(v){ return padT + innerH - innerH * v / maxV; };
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="210" role="img" aria-label="周工单量与目标柱线图">';
+    for(var g = 0; g <= 3; g++){
+      var gv = maxV * g / 3, gy = y(gv);
+      svg += '<line x1="' + padL + '" y1="' + gy + '" x2="' + (W - padR) + '" y2="' + gy + '" stroke="#dce9e4" stroke-width="1"/>';
+      svg += '<text x="' + (padL - 6) + '" y="' + (gy + 4) + '" font-size="10" fill="#6b7f7a" text-anchor="end">' + Math.round(gv) + '</text>';
+    }
+    var pts = [];
+    ws.forEach(function(x, i){
+      var cx = padL + band * i + band / 2;
+      var sel = (state.period === i);
+      var col = sel ? '#6fb39f' : '#2a6b5e';
+      if(state.period === 'all') col = '#2a6b5e';
+      var by = y(x.count);
+      svg += '<rect x="' + (cx - bw / 2) + '" y="' + by + '" width="' + bw + '" height="' + Math.max(0, (padT + innerH - by)) + '" rx="4" fill="' + col + '"><title>' + x.label + ' 工单 ' + x.count + ' 单</title></rect>';
+      svg += '<text x="' + cx + '" y="' + (by - 5) + '" font-size="10.5" fill="#25443c" text-anchor="middle">' + x.count + '</text>';
+      svg += '<text x="' + cx + '" y="' + (H - 9) + '" font-size="11" fill="' + (sel ? '#1c4d43' : '#6b7f7a') + '" font-weight="' + (sel ? '700' : '400') + '" text-anchor="middle">' + x.label + '</text>';
+      if(x.target !== null && x.target !== undefined) pts.push([cx, y(x.target), x]);
+    });
+    if(pts.length === ws.length){
+      svg += '<polyline fill="none" stroke="#a85a12" stroke-width="1.6" stroke-dasharray="5 4" points="' + pts.map(function(p){ return p[0] + ',' + p[1]; }).join(' ') + '"/>';
+      pts.forEach(function(p){ svg += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="3" fill="#fdfefe" stroke="#a85a12" stroke-width="1.6"><title>' + p[2].label + ' 目标 ' + p[2].target + ' 单</title></circle>'; });
+    }
+    svg += '</svg>';
+    svg += '<div class="note">柱：周工单量；虚线圆点：周处理量目标（仅全渠道全类型全坐席时显示）。' + (state.period === 'all' ? '' : ' 当前高亮第 ' + (state.period + 1) + ' 周。') + '</div>';
+    $('weekChart').innerHTML = svg;
+  }
+
+  function renderChannelBars(){
+    var cs = C.channelShare(f());
+    var maxV = cs.length ? cs[0].count : 1;
+    $('channelBars').innerHTML = cs.map(function(c){
+      var w = maxV > 0 ? Math.max(0, c.count / maxV * 100) : 0;
+      return '<div class="brow"><span>' + c.name + '</span><div class="track"><div class="fill" style="width:' + w.toFixed(1) + '%"></div></div><span class="num">' + c.count + ' 单 · ' + pct(c.share, 1) + '</span></div>';
+    }).join('');
+  }
+
+  var TYPE_COLORS = ['#2a6b5e', '#6fb39f', '#a85a12', '#a8332a'];
+  function renderGroupBars(){
+    // 渠道 × 类型 工单量（跟随全部筛选）
+    var data = [];
+    var maxV = 0;
+    for(var c = 0; c < 4; c++){
+      var row = [];
+      for(var t = 0; t < 4; t++){
+        var n = C.filterRows({ period: state.period, store: state.store, channel: c, type: t, agent: state.agent }).length;
+        row.push(n); maxV = Math.max(maxV, n);
+      }
+      data.push(row);
+    }
+    var W = 520, H = 230, padL = 40, padB = 26, padT = 8;
+    var innerW = W - padL - 10, innerH = H - padT - padB;
+    var band = innerW / 4, gw = band * 0.72, bw2 = gw / 4;
+    var y = function(v){ return padT + innerH - innerH * v / Math.max(1, maxV); };
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="230" role="img" aria-label="渠道乘类型工单量分组条形图">';
+    for(var g = 0; g <= 2; g++){
+      var gv = maxV * g / 2, gy = y(gv);
+      svg += '<line x1="' + padL + '" y1="' + gy + '" x2="' + (W - 10) + '" y2="' + gy + '" stroke="#dce9e4" stroke-width="1"/>';
+      svg += '<text x="' + (padL - 6) + '" y="' + (gy + 4) + '" font-size="10" fill="#6b7f7a" text-anchor="end">' + Math.round(gv) + '</text>';
+    }
+    data.forEach(function(row, c){
+      var x0 = padL + band * c + band / 2 - gw / 2;
+      svg += '<text x="' + (x0 + gw / 2) + '" y="' + (H - 8) + '" font-size="11" fill="#6b7f7a" text-anchor="middle">' + D.channels[c] + '</text>';
+      row.forEach(function(v, t){
+        var bx = x0 + bw2 * t, by = y(v);
+        svg += '<rect x="' + bx.toFixed(1) + '" y="' + by.toFixed(1) + '" width="' + (bw2 - 2).toFixed(1) + '" height="' + Math.max(0, padT + innerH - by).toFixed(1) + '" fill="' + TYPE_COLORS[t] + '" rx="2"><title>' + D.channels[c] + ' · ' + D.types[t] + '：' + v + ' 单</title></rect>';
+      });
+    });
+    svg += '</svg>';
+    $('groupBars').innerHTML = svg;
+    $('groupLegend').innerHTML = D.types.map(function(n, t){
+      return '<span><i style="background:' + TYPE_COLORS[t] + '"></i>' + n + '</span>';
+    }).join('');
+  }
+
+  function renderAgentBars(){
+    var ag = C.agentTable(f());
+    var maxV = ag.length ? ag[0].count : 1;
+    $('agentBars').innerHTML = ag.map(function(a){
+      var w = maxV > 0 ? Math.max(0, a.count / maxV * 100) : 0;
+      return '<div class="brow"><span>' + a.name + '</span><div class="track"><div class="fill" style="width:' + w.toFixed(1) + '%"></div></div><span class="num">' + a.count + ' 单 · P50 ' + (a.p50 === null ? '—' : a.p50) + '</span></div>';
+    }).join('');
+  }
+
+  function lerp(a, b, t){ return Math.round(a + (b - a) * t); }
+  function heatColor(t){
+    t = Math.max(0, Math.min(1, t));
+    var r = lerp(224, 42, t), g = lerp(238, 107, t), b = lerp(233, 94, t);
+    return 'rgb(' + r + ',' + g + ',' + b + ')';
+  }
+  function renderHeat(){
+    var m = C.matrix({ period: state.period, type: state.type });
+    var maxV = 0, minV = Infinity;
+    m.forEach(function(row){ row.forEach(function(v){ maxV = Math.max(maxV, v); minV = Math.min(minV, v); }); });
+    var html = '<div class="hd"></div>';
+    D.channels.forEach(function(c){ html += '<div class="hd">' + c + '</div>'; });
+    for(var s = 0; s < m.length; s++){
+      html += '<div class="rh">' + D.stores[s] + '</div>';
+      for(var k = 0; k < m[s].length; k++){
+        var v = m[s][k];
+        var t = maxV > minV ? (v - minV) / (maxV - minV) : 0.5;
+        var bg = heatColor(0.08 + 0.82 * t);
+        var fg = t > 0.5 ? '#fff' : '#1f2d2a';
+        html += '<button type="button" class="cell" data-s="' + s + '" data-c="' + k + '" style="background:' + bg + ';color:' + fg + '" aria-label="' + D.stores[s] + ' × ' + D.channels[k] + ' 工单 ' + v + ' 单">' + v + '</button>';
+      }
+    }
+    $('heat').innerHTML = html;
+  }
+
+  /* ---------- 明细表（排序 + 分页） ---------- */
+  var COLS = [
+    { key: 10, name: '工单号' }, { key: 0, name: '日期' }, { key: 1, name: '门店' },
+    { key: 2, name: '渠道' }, { key: 3, name: '类型' }, { key: 4, name: '坐席' },
+    { key: 5, name: '响应分钟' }, { key: 6, name: '解决分钟' }, { key: 7, name: '首次解决' },
+    { key: 8, name: '升级' }, { key: 9, name: '满意度' }
+  ];
+  function sortedRows(){
+    var rows = C.filterRows(f()).slice();
+    var k = COLS[sortState.col].key, dir = sortState.dir;
+    rows.sort(function(a, b){
+      var x = a[k], y = b[k];
+      if(x < y) return -1 * dir;
+      if(x > y) return 1 * dir;
+      return 0;
+    });
+    return rows;
+  }
+  function renderDetail(){
+    var rows = sortedRows();
+    var pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+    if(page >= pages) page = pages - 1;
+    if(page < 0) page = 0;
+    var slice = rows.slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE);
+    var html = '<thead><tr>';
+    COLS.forEach(function(c, i){
+      var arrow = sortState.col === i ? '<span class="arrow">' + (sortState.dir > 0 ? '▲' : '▼') + '</span>' : '';
+      html += '<th class="sortable" tabindex="0" role="button" data-col="' + i + '" aria-sort="' + (sortState.col === i ? (sortState.dir > 0 ? 'ascending' : 'descending') : 'none') + '">' + c.name + ' ' + arrow + '</th>';
+    });
+    html += '</tr></thead><tbody>';
+    slice.forEach(function(r){
+      html += '<tr><td>' + esc(r[10]) + '</td><td>11-' + String(r[0] + 1).padStart(2, '0') + '</td><td>' + D.stores[r[1]] + '</td><td>' + D.channels[r[2]] + '</td><td>' + D.types[r[3]] + '</td><td>' + D.agents[r[4]] + '</td><td>' + r[5] + '</td><td>' + r[6] + '</td><td>' + (r[7] === 1 ? '是' : '否') + '</td><td>' + (r[8] === 1 ? '是' : '否') + '</td><td>' + r[9] + '</td></tr>';
+    });
+    html += '</tbody>';
+    $('detailTable').innerHTML = html;
+    $('pageInfo').textContent = '第 ' + (page + 1) + ' / ' + pages + ' 页';
+    $('detailNote').textContent = '共 ' + rows.length + ' 行 · 点击表头排序';
+    var sortName = COLS[sortState.col].name;
+    $('sortNote').textContent = '按「' + sortName + '」' + (sortState.dir > 0 ? '升序' : '降序');
+    Array.prototype.forEach.call($('detailTable').querySelectorAll('th.sortable'), function(th){
+      th.addEventListener('click', function(){ sortBy(Number(th.getAttribute('data-col'))); });
+      th.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sortBy(Number(th.getAttribute('data-col'))); } });
+    });
+  }
+  function sortBy(col){
+    if(sortState.col === col) sortState.dir = -sortState.dir;
+    else { sortState.col = col; sortState.dir = 1; }
+    page = 0;
+    renderDetail();
+  }
+  $('prevPage').addEventListener('click', function(){ if(page > 0){ page--; renderDetail(); } });
+  $('nextPage').addEventListener('click', function(){
+    var pages = Math.max(1, Math.ceil(sortedRows().length / PAGE_SIZE));
+    if(page < pages - 1){ page++; renderDetail(); }
+  });
+
+  function alertChip(type){
+    if(type === 'resp') return '<span class="chip bad">响应</span>';
+    if(type === 'csat') return '<span class="chip warn">满意度</span>';
+    return '<span class="chip warn">目标</span>';
+  }
+  function renderAlerts(){
+    var list = C.anomalies();
+    $('alerts').innerHTML = list.map(function(a){
+      var when = a.day !== undefined ? C.dateLabel(a.day) : ('W' + (a.week + 1));
+      var extra = '（' + a.storeName + ' ' + when + (a.type === 'csat' ? '，均值 ' + a.value.toFixed(2) : a.type === 'resp' ? '，P50 ' + a.value + ' 分钟' : '，达成 ' + (a.value*100).toFixed(1) + '%') + '）';
+      return '<div class="alert">' + alertChip(a.type) + '<div class="tx"><b>' + esc(a.message) + '</b>' + esc(extra) + '</div></div>';
+    }).join('') || '<div class="note">本期没有触碰阈值的异常。</div>';
+  }
+
+  function renderAll(){ renderKpis(); renderWeekChart(); renderChannelBars(); renderGroupBars(); renderAgentBars(); renderHeat(); renderDetail(); renderAlerts(); }
+
+  /* ---------- 下钻抽屉 ---------- */
+  function openCell(s, c, trigger){
+    drawer = { s: s, c: c, trigger: trigger };
+    var d = C.cellDetail(s, c, { period: state.period, type: state.type });
+    $('drawerTitle').textContent = D.stores[s] + ' × ' + D.channels[c];
+    $('drawerSub').textContent = (state.period === 'all' ? '全部 4 周' : ('第 ' + (state.period + 1) + ' 周')) + ' · ' + (state.type === 'all' ? '全部类型' : D.types[state.type]);
+    var maxW = 0; d.weeks.forEach(function(w){ maxW = Math.max(maxW, w.count); });
+    var html = '<div class="note" style="margin-top:0">该单元格工单量</div><div class="total">' + d.total + ' 单</div>';
+    html += '<div class="note" style="margin:0 0 6px">按周分布</div>';
+    d.weeks.forEach(function(w){
+      html += '<div class="wrow' + (w.highlight ? ' hi' : '') + '"><span>' + w.label + '</span><div class="track"><div class="fill" style="width:' + (maxW > 0 ? Math.max(2, w.count / maxW * 100) : 0).toFixed(1) + '%"></div></div><span class="num">' + w.count + ' 单</span></div>';
+    });
+    html += '<div class="note" style="margin:12px 0 6px">单日工单量 Top 3</div>';
+    d.topDays.forEach(function(x, i){
+      html += '<div class="wrow"><span>#' + (i + 1) + '</span><span>11-' + String(x.day + 1).padStart(2, '0') + '</span><span class="num">' + x.count + ' 单</span></div>';
+    });
+    $('drawerBody').innerHTML = html;
+    $('drawer').classList.add('open'); $('drawer').setAttribute('aria-hidden', 'false'); $('backdrop').classList.add('show');
+    setTimeout(function(){ if(drawer && $('drawer').classList.contains('open')) $('drawerClose').focus(); }, 20);
+  }
+  function closeDrawer(){
+    var d = $('drawer'); d.classList.remove('open'); d.setAttribute('aria-hidden', 'true'); $('backdrop').classList.remove('show');
+    if(drawer && drawer.trigger && document.body.contains(drawer.trigger)) drawer.trigger.focus();
+    drawer = null;
+  }
+
+  function exportCsv(){
+    var rows = C.filterRows(f());
+    var csv = C.csvString(rows);
+    try{
+      var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = 'yunqi-kefu-' + state.period + '.csv';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      toast('已导出当前筛选的 ' + rows.length + ' 行明细');
+    }catch(e){ toast('当前环境不支持下载，共 ' + rows.length + ' 行'); }
+  }
+
+  /* ---------- 事件 ---------- */
+  $('periodSeg').addEventListener('click', function(e){
+    var b = e.target.closest('[data-period]'); if(!b) return;
+    var v = b.getAttribute('data-period');
+    state.period = (v === 'all') ? 'all' : Number(v);
+    Array.prototype.forEach.call($('periodSeg').querySelectorAll('button'), function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+    renderAll();
+    if(drawer) openCell(drawer.s, drawer.c, drawer.trigger);
+  });
+  $('storeSel').addEventListener('change', function(e){ state.store = e.target.value === 'all' ? 'all' : Number(e.target.value); page = 0; renderAll(); });
+  $('channelSel').addEventListener('change', function(e){ state.channel = e.target.value === 'all' ? 'all' : Number(e.target.value); page = 0; renderAll(); });
+  $('typeSel').addEventListener('change', function(e){ state.type = e.target.value === 'all' ? 'all' : Number(e.target.value); page = 0; renderAll(); });
+  $('agentSel').addEventListener('change', function(e){ state.agent = e.target.value === 'all' ? 'all' : Number(e.target.value); page = 0; renderAll(); });
+  $('resetBtn').addEventListener('click', function(){
+    state = { period: 'all', store: 'all', channel: 'all', type: 'all', agent: 'all' };
+    $('storeSel').value = 'all'; $('channelSel').value = 'all'; $('typeSel').value = 'all'; $('agentSel').value = 'all';
+    Array.prototype.forEach.call($('periodSeg').querySelectorAll('button'), function(x){ x.setAttribute('aria-pressed', x.getAttribute('data-period') === 'all' ? 'true' : 'false'); });
+    closeDrawer(); page = 0; renderAll(); toast('已重置筛选');
+  });
+  $('exportBtn').addEventListener('click', exportCsv);
+  $('heat').addEventListener('click', function(e){
+    var c = e.target.closest('.cell'); if(!c) return;
+    openCell(Number(c.getAttribute('data-s')), Number(c.getAttribute('data-c')), c);
+  });
+  $('drawerClose').addEventListener('click', closeDrawer);
+  $('backdrop').addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && drawer){ e.preventDefault(); closeDrawer(); } });
+
+  initSelects();
+  renderAll();
+})();
+</script>
+</body>
+</html>
