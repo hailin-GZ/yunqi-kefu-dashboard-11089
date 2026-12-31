@@ -20,7 +20,7 @@
 ```sh
 node check.cjs     # 141 项业务断言
 node verify.cjs    # 254 项独立复算（不调用业务函数，直接读 CSV）
-node evidence/ui-test.cjs   # 50 项页面交互自检（需要 jsdom）
+node evidence/ui-test.cjs   # 53 项页面交互自检（需要 jsdom）
 ```
 
 ## 需求 → 实现 → 测试
